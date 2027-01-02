@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Minhas Finanças</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanças"><link rel="apple-touch-icon" href="icone-financas.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#f5f6f8;--cd:#fff;--tx:#14181f;--mu:#6b7380;--bd:#e4e7ec;--ac:#2f6df6;--ok:#16a36a;--bad:#e5484d;--wn:#f59e0b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f5f6f8;--cd:#fff;--tx:#14181f;--mu:#6b7380;--bd:#e4e7ec;--ac:#2f6df6;--ok:#16a36a;--bad:#e5484d;--wn:#f59e0b;color-scheme:light;box-sizing:border-box}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--cd:#181b22;--tx:#eef0f4;--mu:#9099a8;--bd:#272b35;--ac:#6b95ff;--ok:#38c98d;--bad:#ff6b70;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1115;--cd:#181b22;--tx:#eef0f4;--mu:#9099a8;--bd:#272b35;--ac:#6b95ff;--ok:#38c98d;--bad:#ff6b70;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -64,17 +64,30 @@ nav{background:var(--g);-webkit-backdrop-filter:blur(24px) saturate(180%);backdr
 nav button{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 nav button.on{background:color-mix(in srgb,var(--ac) 16%,transparent)!important;color:var(--ac)!important;border:0!important}
 #lg{position:fixed;inset:0;background:var(--bg);z-index:50;align-items:center;justify-content:center;padding:20px}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+#sc{position:fixed;top:0;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-top:env(safe-area-inset-top,0px)}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+nav{z-index:20;transform:translateZ(0)}
+input,select,textarea{font-size:16px}
+.f2>*{min-width:0}
+.g{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#pn{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.pnb{width:min(320px,100%);text-align:center}
+.dots{display:flex;justify-content:center;gap:16px;margin:22px 0 8px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mu)}.dots i.f{background:var(--tx);border-color:var(--tx)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px auto;max-width:260px}.kp button{height:64px;border-radius:50%;font-size:24px;padding:0}
+.pnl{font-size:13px;color:var(--mu)}.pnl a{color:var(--ac);cursor:pointer;margin-right:6px}
 </style></head><body>
-<header><div class="hd"><b>Minhas Finanças <span id="sy" class="sy"></span></b><span><button onclick="th()" aria-label="Alternar tema">◐</button> <button onclick="sair()">Sair</button></span></div>
+<div id="sc"><header><div class="hd"><b>Minhas Finanças <span id="sy" class="sy"></span></b><span><button onclick="th()" aria-label="Alternar tema">◐</button> <button onclick="menu()" aria-label="Segurança">🔒</button> <button onclick="sair()">Sair</button></span></div>
 <div class="mn"><button onclick="mv(-1)">‹</button><span id="ml"></span><button onclick="mv(1)">›</button></div></header>
-<main id="app"></main><nav id="nav"></nav><dialog id="dlg"></dialog>
+<main id="app"></main></div><nav id="nav"></nav><dialog id="dlg"></dialog>
+<div id="pn"><div class="pnb"><b id="pn_t" style="font-size:22px"></b><small id="pn_s" class="sy" style="font-size:13px"></small><div id="pn_d" class="dots"></div><div class="er" id="pn_e"></div><div id="pn_k" class="kp"></div><div class="pnl"><a id="pn_f" onclick="pnForgot()">Esqueci meu PIN</a><a id="pn_x" onclick="pnCancel()">Cancelar</a> · <a onclick="sair()">Sair da conta</a></div></div></div>
 <div id="lg" style="display:none"><div class="c" style="width:min(380px,100%)"><b style="font-size:20px">Minhas Finanças</b><label style="display:block;margin:12px 0 4px;color:var(--mu)">E-mail</label><input id="lg_e" type="email" autocomplete="username"><label style="display:block;margin:12px 0 4px;color:var(--mu)">Senha</label><input id="lg_p" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')entrar()"><div class="er" id="lg_er"></div><button class="on" style="width:100%" onclick="entrar()">Entrar</button></div></div>
 <script>
 const SUPABASE_URL='https://wbsefkvekotehzqfnqjq.supabase.co';
 const SUPABASE_KEY='sb_publishable_Lcju8pmpZoBMbvIQ1Nl6mQ_w_YgrNSJ';
 let S={income:0,incomes:{},pcts:{},paid:{},pct:30,fixed:[],vars:[],inst:[],saved:{},theme:null};
 const K='financas-v1';
-try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+try{S.theme=(JSON.parse(localStorage.getItem(K))||{}).theme||null}catch(e){}
 /*LOGIC*/
 const MP=(m,n)=>{const[y,o]=m.split('-').map(Number),t=y*12+o-1+n;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')};
 const MD=(a,b)=>{const[y1,o1]=a.split('-').map(Number),[y2,o2]=b.split('-').map(Number);return(y2-y1)*12+o2-o1};
@@ -113,7 +126,7 @@ let ref=null,last='',sync='local',SP=null,on=false,ch=null;
 const cj=o=>JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
 const sj=()=>JSON.stringify({...S,theme:null});
 function tag(){const e=$('#sy');if(e)e.textContent=sync=='ok'?'☁ salvo na nuvem':sync=='err'?'⚠ erro ao salvar':'⚠ só neste aparelho'}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify({theme:S.theme}))}catch(e){}
 if(ref){const o=JSON.parse(sj()),c=cj(o);if(c!==last){last=c;ref.set(o).then(()=>{sync='ok';tag()}).catch(()=>{sync='err';tag()})}}}
 function theme(){document.documentElement.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
 function th(){S.theme=document.documentElement.dataset.theme=='dark'?'light':'dark';theme();save()}
@@ -201,17 +214,50 @@ function render(){$('#ml').textContent=ML(M);$('#nav').innerHTML=TABS.map(t=>`<b
 $('#app').innerHTML=({home,exp:expv,inst:instv,fc:fcv,rep:repv})[tab]();save()}
 theme();render();tag();
 const DEF={income:0,incomes:{},pcts:{},paid:{},pct:30,fixed:[],vars:[],inst:[],saved:{}};
-function applyRemote(n){if(!n||cj(n)===last)return;S=Object.assign({},DEF,n,{theme:S.theme});last=cj(JSON.parse(sj()));sync='ok';if($('#dlg').open)tag();else render()}
+function applyRemote(n){if(!unl||!n||cj(n)===last)return;S=Object.assign({},DEF,n,{theme:S.theme});last=cj(JSON.parse(sj()));sync='ok';if($('#dlg').open)tag();else render()}
 function showLogin(m){$('#lg').style.display='flex';$('#lg_er').textContent=m||''}
 async function entrar(){const r=await SP.auth.signInWithPassword({email:$('#lg_e').value.trim(),password:$('#lg_p').value});if(r.error)$('#lg_er').textContent='E-mail ou senha incorretos.'}
 function sair(){if(SP)SP.auth.signOut()}
-async function iniciar(){if(on)return;on=true;$('#lg').style.display='none';$('#lg_p').value='';
+async function iniciar(){if(on)return;on=true;$('#lg').style.display='none';$('#lg_p').value='';await pinGate()}
+async function loadData(){
 ref={set:o=>SP.from('app_state').upsert({id:1,data:o,updated_at:new Date().toISOString()}).then(r=>{if(r.error)throw r.error})};
 const r=await SP.from('app_state').select('data').eq('id',1).maybeSingle();
-if(r.error){sync='err';tag();return}
+if(!unl)return;if(r.error){sync='err';tag();return}
 if(r.data&&r.data.data&&Object.keys(r.data.data).length)applyRemote(r.data.data);else{last='';sync='ok';save()}
 ch=SP.channel('app_state').on('postgres_changes',{event:'*',schema:'public',table:'app_state'},p=>{if(p.new&&p.new.data)applyRemote(p.new.data)}).subscribe();tag()}
-function stop(){on=false;ref=null;last='';sync='local';if(ch){SP.removeChannel(ch);ch=null}S=Object.assign({},DEF,{theme:S.theme});render()}
+function stop(){on=false;unl=false;clearTimeout(idleT);$('#pn').style.display='none';ref=null;last='';sync='local';if(ch){SP.removeChannel(ch);ch=null}S=Object.assign({},DEF,{theme:S.theme});render()}
+const LOCK_BG=30,LOCK_IDLE=180; // segundos: em segundo plano / sem toque
+let PN=null,unl=false,idleT=null,hid=0;
+const PT={enter:['Digite seu PIN','Área financeira bloqueada'],set0:['Crie seu PIN','Escolha 4 dígitos'],set1:['Repita o PIN','Confirme os 4 dígitos'],chg0:['PIN atual','Digite o PIN atual'],chg1:['Novo PIN','Escolha 4 dígitos'],chg2:['Repita o novo PIN','Confirme os 4 dígitos'],rst1:['Novo PIN','Escolha um novo PIN de 4 dígitos'],rst2:['Repita o novo PIN','Confirme os 4 dígitos']};
+function pnShow(flow,step=0){if(PN)clearInterval(PN.iv);PN={flow,step,buf:'',a:'',o:'',dead:false,lock:0,iv:null};$('#pn').style.display='flex';pnDraw()}
+function pnDraw(msg){const t=PT[PN.flow=='enter'?'enter':PN.flow+PN.step];$('#pn_t').textContent=t[0];$('#pn_s').textContent=t[1];$('#pn_e').textContent=msg||'';
+$('#pn_k').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="${k==='⌫'?'pnDel()':'pnKey('+k+')'}">${k}</button>`).join('');
+$('#pn_x').style.display=PN.flow=='chg'||PN.flow=='rst'?'inline':'none';$('#pn_f').style.display=PN.flow=='enter'?'inline':'none';pnDots()}
+function pnDots(){$('#pn_d').innerHTML=[0,1,2,3].map(i=>`<i class="${i<PN.buf.length?'f':''}"></i>`).join('')}
+function pnKey(d){if(!PN||PN.dead||PN.lock>Date.now()||PN.buf.length>=4)return;PN.buf+=d;pnDots();if(PN.buf.length==4)setTimeout(pnDone,120)}
+function pnDel(){if(PN&&!PN.dead){PN.buf=PN.buf.slice(0,-1);pnDots()}}
+function pnLock(sec){PN.lock=Date.now()+sec*1000;clearInterval(PN.iv);const f=()=>{const s=Math.ceil((PN.lock-Date.now())/1000);if(s<=0){clearInterval(PN.iv);$('#pn_e').textContent='';return}$('#pn_e').textContent='Muitas tentativas. Tente de novo em '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};f();PN.iv=setInterval(f,1000)}
+function pnRes(r,ok){PN.buf='';if(r.error||!r.data)return pnDraw('Erro de conexão. Tente de novo.');const d=r.data;if(d.ok)return ok();pnDraw(d.locked_seconds>0?'':'PIN incorreto. Restam '+d.remaining+' tentativa(s).');if(d.locked_seconds>0)pnLock(d.locked_seconds)}
+async function pnDone(){const b=PN.buf,f=PN.flow,s=PN.step,bad=m=>{PN.buf='';pnDraw(m)};
+if(f=='enter')return pnRes(await SP.rpc('pin_verify',{p:b}),unlock);
+if(f=='chg'&&s==0)return pnRes(await SP.rpc('pin_verify',{p:b}),()=>{PN.o=b;PN.step=1;PN.buf='';pnDraw()});
+if((f=='set'&&s==0)||(f!='set'&&s==1)){PN.a=b;PN.step++;PN.buf='';return pnDraw()}
+if(b!=PN.a){PN.step=f=='set'?0:1;PN.a='';return bad('Os PINs não conferem. Tente de novo.')}
+const r=f=='set'?await SP.rpc('pin_set',{p:b}):f=='chg'?await SP.rpc('pin_change',{old_pin:PN.o,new_pin:b}):await SP.rpc('pin_reset',{p:b});
+if(r.error||(f=='chg'&&!(r.data&&r.data.ok))){const m=String(r.error&&r.error.message||'');return bad(m.includes('reauth')?'Tempo esgotado. Toque em Cancelar e refaça a redefinição.':'Não foi possível salvar o PIN. Tente de novo.')}
+if(f=='chg'){$('#pn').style.display='none';bump();return}
+unlock()}
+function pnCancel(){if(PN.flow=='chg'){$('#pn').style.display='none';bump()}else pinGate()}
+async function pinGate(){const r=await SP.rpc('pin_status');if(r.error||!r.data){pnShow('enter');PN.dead=true;$('#pn_e').textContent='O PIN ainda não foi configurado no Supabase (rode o arquivo 3-pin.sql).';return}pnShow(r.data.has_pin?'enter':'set');if(r.data.locked_seconds>0)pnLock(r.data.locked_seconds)}
+function unlock(){if(PN)clearInterval(PN.iv);$('#pn').style.display='none';unl=true;bump();loadData()}
+function bump(){clearTimeout(idleT);if(unl)idleT=setTimeout(bloquear,LOCK_IDLE*1000)}
+function bloquear(){if(!unl)return;unl=false;clearTimeout(idleT);if($('#dlg').open)$('#dlg').close();if(ch){SP.removeChannel(ch);ch=null}ref=null;last='';sync='local';S=Object.assign({},DEF,{theme:S.theme});render();pinGate()}
+function menu(){$('#dlg').innerHTML='<b>Segurança</b><div style="display:grid;gap:10px;margin-top:12px"><button onclick="$(\'#dlg\').close();bloquear()">Bloquear agora</button><button onclick="$(\'#dlg\').close();pnShow(\'chg\')">Alterar PIN</button><button onclick="$(\'#dlg\').close()">Fechar</button></div>';$('#dlg').showModal()}
+function pnForgot(){$('#dlg').innerHTML='<b>Redefinir PIN</b><p class="sy">Por segurança, confirme a senha da sua conta.</p><label>Senha da conta</label><input id="fg_p" type="password" autocomplete="current-password"><div class="er" id="er"></div><div class="f2"><button onclick="$(\'#dlg\').close()">Cancelar</button><button class="on" onclick="pnReauth()">Continuar</button></div>';$('#dlg').showModal()}
+async function pnReauth(){const u=(await SP.auth.getUser()).data.user,r=await SP.auth.signInWithPassword({email:u.email,password:$('#fg_p').value});if(r.error){$('#er').textContent='Senha incorreta.';return}$('#dlg').close();pnShow('rst',1)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(unl&&hid&&Date.now()-hid>LOCK_BG*1000)bloquear()});
+['pointerdown','keydown'].forEach(e=>document.addEventListener(e,bump,true));document.addEventListener('scroll',bump,true);
+document.addEventListener('keydown',e=>{if($('#pn').style.display!='flex'||$('#dlg').open)return;if(/^[0-9]$/.test(e.key))pnKey(e.key);else if(e.key=='Backspace')pnDel()});
 (async()=>{
 if(!window.supabase||SUPABASE_URL.startsWith('COLE')){showLogin('Falta configurar o endereço e a chave do Supabase no início do arquivo.');return}
 SP=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
